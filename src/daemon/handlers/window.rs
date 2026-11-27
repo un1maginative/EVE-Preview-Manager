@@ -584,6 +584,10 @@ pub fn handle_map_notify(ctx: &mut EventContext, event: MapNotifyEvent) -> Resul
 
     debug!(window = event.window, "MapNotify received");
 
+    if let Some(thumbnail) = ctx.eve_clients.get(&event.window) {
+        thumbnail.invalidate_source_backing();
+    }
+
     if let Some(identity) = identify_window(
         ctx.app_ctx,
         event.window,
@@ -822,7 +826,9 @@ pub fn handle_identity_update(ctx: &mut EventContext, window: Window) -> Result<
 #[tracing::instrument(skip(ctx), fields(window = event.window))]
 pub fn handle_configure_notify(ctx: &mut EventContext, event: ConfigureNotifyEvent) -> Result<()> {
     if let Some(thumbnail) = ctx.eve_clients.get_mut(&event.window) {
-        // NOTE: This call is effectively a no-op.
+        // Fullscreen toggles arrive here; the redirected window gets a new buffer on resize.
+        thumbnail.invalidate_source_backing();
+        // NOTE: The call below is effectively a no-op.
         // We stopped caching source dimensions here to fix a race condition where
         // the event loop sees valid dimensions but the X server sees 1x1/unmapped.
         // Geometry is now queried freshly in `renderer::capture()`.

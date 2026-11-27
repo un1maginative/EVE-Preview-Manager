@@ -304,6 +304,12 @@ impl<'a> Thumbnail<'a> {
         // No-op
     }
 
+    /// Tells the renderer the source's offscreen buffer may have been replaced
+    /// (map, unmap/remap, or resize such as entering fullscreen).
+    pub fn invalidate_source_backing(&self) {
+        self.renderer.invalidate_backing();
+    }
+
     /// Moves the thumbnail to a new position and updates the cached state.
     pub fn reposition(&mut self, x: i16, y: i16) -> Result<()> {
         self.renderer.reposition(x, y)?;
